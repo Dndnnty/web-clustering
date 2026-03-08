@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Reset Data - Sistem Klastering Pestisida{% endblock %}
+
+{% block content %}
+
+<div class="mt-8 flex items-center justify-center min-h-[60vh]">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 max-w-md mx-4 shadow-2xl">
+        <div class="text-center">
+            <div class="w-20 h-20 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span class="material-symbols-outlined text-4xl text-red-500">warning</span>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 dark:text-white mb-2">Konfirmasi Reset</h3>
+            <p class="text-slate-500 dark:text-slate-400 mb-8">Apakah Anda yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan.</p>
+
+            <div class="flex gap-4">
+                <button onclick="window.location.href='{{ url_for('main.dashboard') }}'"
+                    class="flex-1 px-4 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                    Batal
+                </button>
+                <button onclick="executeReset()" id="resetBtn"
+                    class="flex-1 px-4 py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all">
+                    Oke
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const resetBtn = document.getElementById('resetBtn');
+
+    function executeReset() {
+        resetBtn.innerHTML = '<span class="material-symbols-outlined animate-spin align-middle mr-2">refresh</span>Menghapus...';
+        resetBtn.disabled = true;
+
+        fetch('{{ url_for("api.reset_all_data") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '{{ url_for("main.dashboard") }}?reset=success';
+                } else {
+                    alert('Gagal mereset data: ' + data.error);
+                    resetBtn.innerHTML = 'Oke';
+                    resetBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert('Terjadi kesalahan: ' + error);
+                resetBtn.innerHTML = 'Oke';
+                resetBtn.disabled = false;
+            });
+    }
+</script>
+{% endblock %}

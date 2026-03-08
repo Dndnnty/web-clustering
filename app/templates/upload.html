@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Unggah Data - Sistem Clustering Pestisida{% endblock %}
+
+{% block content %}
+
+<!-- Instructions Section -->
+<div class="mb-8">
+    <h2 class="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Unggah Berkas Data</h2>
+    <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+        Gunakan formulir di bawah ini untuk mengunggah file data pestisida. Data ini akan digunakan oleh sistem untuk melakukan proses klasterisasi otomatis berdasarkan pola konsumsi retailer.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-4">
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-primary/5 border border-primary/20 rounded-full text-primary text-xs font-semibold">
+            <span class="material-symbols-outlined text-sm">check_circle</span>
+            Format: Microsoft Excel (.xlsx)
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-primary/5 border border-primary/20 rounded-full text-primary text-xs font-semibold">
+            <span class="material-symbols-outlined text-sm">check_circle</span>
+            Ukuran Maks: 10MB
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-primary/5 border border-primary/20 rounded-full text-primary text-xs font-semibold">
+            <span class="material-symbols-outlined text-sm">check_circle</span>
+            Kolom: RETAILER NAME, JENIS PESTISIDA, PACKAGING, VOLUME
+        </div>
+    </div>
+</div>
+
+<!-- Upload Form -->
+<form id="uploadForm" enctype="multipart/form-data">
+    <!-- Upload Area -->
+    <div class="bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-12 transition-all hover:border-primary/50 group" id="dropZone">
+        <div class="flex flex-col items-center justify-center text-center">
+            <div class="size-16 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-4 group-hover:bg-primary/10 transition-colors" id="uploadIcon">
+                <span class="material-symbols-outlined text-4xl text-slate-400 group-hover:text-primary transition-colors">cloud_upload</span>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900 dark:text-slate-100" id="uploadTitle">Seret & Lepas berkas di sini</h4>
+            <p class="text-slate-500 dark:text-slate-400 mt-1" id="uploadSubtitle">Atau klik untuk memilih file dari perangkat Anda</p>
+            <p class="text-sm text-primary font-medium mt-2 hidden" id="fileName"></p>
+            
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                <label class="cursor-pointer bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined text-lg">file_open</span>
+                    Pilih Berkas Excel
+                    <input accept=".xlsx" class="hidden" type="file" name="file" id="fileInput"/>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar (Hidden by default) -->
+    <div class="mt-6 hidden" id="progressContainer">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-slate-600">Memproses data...</span>
+                <span class="text-sm font-bold text-primary" id="progressText">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="h-full bg-primary transition-all duration-300" id="progressBar" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-2" id="progressStatus">Mengunggah file...</p>
+        </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="mt-8 flex justify-end gap-4">
+        <button type="submit" id="submitBtn" class="px-8 py-3 bg-primary text-white font-bold rounded-lg shadow-md hover:bg-opacity-90 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+            <span class="material-symbols-outlined">play_arrow</span>
+            Mulai Proses Klasterisasi
+        </button>
+    </div>
+</form>
+
+<!-- Results Section (Hidden by default) -->
+<div class="mt-8 hidden" id="resultsSection">
+    <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center text-green-600">
+                <span class="material-symbols-outlined text-2xl">check_circle</span>
+            </div>
+            <div class="flex-1">
+                <h4 class="text-lg font-bold text-green-800 dark:text-green-200">Proses Selesai!</h4>
+                <p class="text-sm text-green-600 dark:text-green-400 mt-1">Data telah berhasil diproses melalui semua tahapan.</p>
+                
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4" id="quickStats">
+                    <!-- Stats will be populated by JavaScript -->
+                </div>
+                
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="{{ url_for('main.cleaning_results') }}" class="px-4 py-2 bg-white border border-green-200 rounded-lg text-green-700 font-medium text-sm hover:bg-green-50 transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">cleaning_services</span>
+                        Lihat Data Cleaning
+                    </a>
+                    <a href="{{ url_for('main.preprocessing_results') }}" class="px-4 py-2 bg-white border border-green-200 rounded-lg text-green-700 font-medium text-sm hover:bg-green-50 transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">manufacturing</span>
+                        Lihat Preprocessing
+                    </a>
+                    <a href="{{ url_for('main.clustering_results') }}" class="px-4 py-2 bg-green-600 text-white rounded-lg font-medium text-sm hover:bg-green-700 transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">hub</span>
+                        Lihat Hasil Clustering
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Error Section (Hidden by default) -->
+<div class="mt-8 hidden" id="errorSection">
+    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center text-red-600">
+                <span class="material-symbols-outlined text-2xl">error</span>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold text-red-800 dark:text-red-200">Terjadi Kesalahan</h4>
+                <p class="text-sm text-red-600 dark:text-red-400 mt-1" id="errorMessage">-</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const dropZone = document.getElementById('dropZone');
+    const fileName = document.getElementById('fileName');
+    const uploadTitle = document.getElementById('uploadTitle');
+    const uploadSubtitle = document.getElementById('uploadSubtitle');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const progressStatus = document.getElementById('progressStatus');
+    const resultsSection = document.getElementById('resultsSection');
+    const errorSection = document.getElementById('errorSection');
+    const errorMessage = document.getElementById('errorMessage');
+    const quickStats = document.getElementById('quickStats');
+
+    // File input change handler
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            fileName.classList.remove('hidden');
+            uploadTitle.textContent = 'File Terpilih';
+            uploadSubtitle.textContent = `Ukuran: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+            submitBtn.disabled = false;
+            dropZone.classList.add('border-primary', 'bg-primary/5');
+        }
+    });
+
+    // Drag and drop handlers
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.classList.add('border-primary', 'bg-primary/5');
+    });
+
+    dropZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        if (!fileInput.files || !fileInput.files[0]) {
+            this.classList.remove('border-primary', 'bg-primary/5');
+        }
+    });
+
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        const files = e.dataTransfer.files;
+        if (files && files[0]) {
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    });
+
+    // Form submit handler
+    uploadForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!fileInput.files || !fileInput.files[0]) {
+            alert('Silakan pilih file terlebih dahulu');
+            return;
+        }
+
+        // Show progress
+        progressContainer.classList.remove('hidden');
+        resultsSection.classList.add('hidden');
+        errorSection.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Memproses...';
+
+        // Simulate progress steps
+        const steps = [
+            { progress: 10, status: 'Mengunggah file...' },
+            { progress: 30, status: 'Membaca data Excel...' },
+            { progress: 50, status: 'Membersihkan data...' },
+            { progress: 70, status: 'Melakukan preprocessing...' },
+            { progress: 90, status: 'Menjalankan clustering...' }
+        ];
+
+        let stepIndex = 0;
+
+        const updateProgress = () => {
+            if (stepIndex < steps.length) {
+                progressBar.style.width = steps[stepIndex].progress + '%';
+                progressText.textContent = steps[stepIndex].progress + '%';
+                progressStatus.textContent = steps[stepIndex].status;
+                stepIndex++;
+            }
+        };
+
+        const progressInterval = setInterval(updateProgress, 500);
+
+        try {
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            const response = await fetch('/api/process-all', {
+                method: 'POST',
+                body: formData
+            });
+
+            clearInterval(progressInterval);
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                // Complete progress
+                progressBar.style.width = '100%';
+                progressText.textContent = '100%';
+                progressStatus.textContent = 'Selesai!';
+
+                // Show results
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    resultsSection.classList.remove('hidden');
+                    
+                    // Populate quick stats
+                    quickStats.innerHTML = `
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-lg border border-green-100">
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Data Awal</p>
+                            <p class="text-xl font-bold text-slate-900">${data.cleaning_stats.original_rows.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-lg border border-green-100">
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Data Bersih</p>
+                            <p class="text-xl font-bold text-slate-900">${data.cleaning_stats.final_rows.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded-lg border border-green-100">
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Retailer Unik</p>
+                            <p class="text-xl font-bold text-slate-900">${data.preprocessing_stats.total_unique_retailers.toLocaleString()}</p>
+                        </div>
+                    `;
+                }, 500);
+            } else {
+                throw new Error(data.error || 'Terjadi kesalahan saat memproses data');
+            }
+        } catch (error) {
+            clearInterval(progressInterval);
+            progressContainer.classList.add('hidden');
+            errorSection.classList.remove('hidden');
+            errorMessage.textContent = error.message;
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined">play_arrow</span> Mulai Proses Klasterisasi';
+    });
+</script>
+{% endblock %}

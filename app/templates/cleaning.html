@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Pembersihan Data - Sistem Clustering Pestisida{% endblock %}
+
+{% block content %}
+<header class="mb-8">
+    <h2 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Hasil Pembersihan Data</h2>
+    <p class="text-slate-500 dark:text-slate-400 mt-1">Ringkasan proses validasi dan pembersihan data pestisida dari dataset sumber.</p>
+</header>
+
+<!-- Summary Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1">Baris Asli</p>
+        <div class="flex items-baseline gap-2">
+            <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ "{:,}".format(stats.original_rows) }}</p>
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Entri</span>
+        </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1">Duplikat Dihapus</p>
+        <div class="flex items-baseline gap-2">
+            <p class="text-3xl font-bold text-red-500">{{ stats.duplicate_rows_removed }}</p>
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Baris</span>
+        </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1">Nilai Kosong Terisi</p>
+        <div class="flex items-baseline gap-2">
+            <p class="text-3xl font-bold text-orange-500">{{ stats.missing_values_filled }}</p>
+            <span class="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Sel</span>
+        </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-primary/20 dark:border-primary/30 shadow-sm ring-1 ring-primary/10">
+        <p class="text-primary text-sm font-medium mb-1">Baris Akhir</p>
+        <div class="flex items-baseline gap-2">
+            <p class="text-3xl font-bold text-primary">{{ "{:,}".format(stats.final_rows) }}</p>
+            <span class="text-[10px] text-primary/60 uppercase font-bold tracking-widest">Valid</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Data Validation Card -->
+    <div class="lg:col-span-1">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm h-full">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">verified_user</span>
+                    Validasi Data
+                </h3>
+            </div>
+            <div class="p-6 space-y-6">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Rentang Tahun</span>
+                        <span class="text-sm font-bold text-slate-900 dark:text-white px-2 py-1 bg-background-light dark:bg-background-dark rounded">{{ stats.year_min }} - {{ stats.year_max }}</span>
+                    </div>
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div class="bg-primary h-full w-full rounded-full"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Rentang Volume</span>
+                        <span class="text-sm font-bold text-slate-900 dark:text-white px-2 py-1 bg-background-light dark:bg-background-dark rounded">{{ "%.2f"|format(stats.volume_min) }} - {{ "%.2f"|format(stats.volume_max) }} L/KG</span>
+                    </div>
+                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div class="bg-primary h-full w-full rounded-full"></div>
+                    </div>
+                </div>
+                
+                <!-- Categorical Summary -->
+                <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
+                    <p class="text-xs font-bold text-primary uppercase tracking-wider mb-3">Ringkasan Kategori</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Tahun</span>
+                            <span class="font-bold">{{ stats.unique_years }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Bulan</span>
+                            <span class="font-bold">{{ stats.unique_months }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Distributor</span>
+                            <span class="font-bold">{{ stats.unique_distributors }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Area</span>
+                            <span class="font-bold">{{ stats.unique_areas }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Produk</span>
+                            <span class="font-bold">{{ stats.unique_products }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Jenis Kemasan</span>
+                            <span class="font-bold">{{ stats.unique_packaging }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Jumlah Retailer</span>
+                            <span class="font-bold text-primary">{{ stats.unique_retailers }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-start gap-3 p-3 bg-primary/5 rounded-lg border border-primary/10">
+                        <span class="material-symbols-outlined text-primary text-sm">info</span>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Data telah divalidasi. Duplikat dihapus dan nilai kosong pada kolom ADDRESS dan REGENCY/DISTRICT diisi dengan 'Unknown'.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data Sample Table -->
+    <div class="lg:col-span-2">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">table_rows</span>
+                    Sampel Data Terbersih
+                </h3>
+                <span class="text-sm text-slate-500">Menampilkan {{ sample_data|length }} baris pertama</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-background-light dark:bg-background-dark/50">
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">No</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Retailer</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Jenis Pestisida</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kemasan</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Volume</th>
+                            <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                        {% for row in sample_data %}
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <td class="px-6 py-4 text-sm text-slate-500">{{ loop.index }}</td>
+                            <td class="px-6 py-4 text-sm font-medium">{{ row.retailer_name[:30] }}{% if row.retailer_name|length > 30 %}...{% endif %}</td>
+                            <td class="px-6 py-4 text-sm">{{ row.jenis_pestisida }}</td>
+                            <td class="px-6 py-4 text-sm">{{ row.packaging }}</td>
+                            <td class="px-6 py-4 text-sm">{{ "%.2f"|format(row.volume) }}</td>
+                            <td class="px-6 py-4 text-sm">
+                                <span class="px-2 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase">Valid</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Buttons -->
+<div class="flex items-center justify-end gap-4 mt-8">
+    <a href="{{ url_for('main.upload') }}" class="px-6 py-2 border border-slate-300 text-slate-600 font-bold rounded-lg hover:bg-slate-50 transition-colors">
+        Unggah Ulang
+    </a>
+    <a href="{{ url_for('main.preprocessing_results') }}" class="px-8 py-2 bg-primary text-white font-bold rounded-lg shadow-md hover:bg-opacity-90 transition-all flex items-center gap-2">
+        Lanjut ke Pra-pemrosesan
+        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{% block title %}Sistem Clustering Pestisida{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#48a211",
+              "background-light": "#f7f8f6",
+              "background-dark": "#172111",
+            },
+            fontFamily: {
+              display: ["Inter"],
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+    </style>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen"
+  >
+    <div class="flex h-screen overflow-hidden">
+      <!-- Mobile Header -->
+      <header
+        class="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 border-b border-primary/10 shadow-sm"
+      >
+        <div class="flex items-center justify-between px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div>
+              <h1
+                class="text-slate-900 dark:text-white font-bold text-base leading-none"
+              >
+                K-Pesticide
+              </h1>
+              <p class="text-[10px] text-primary font-medium mt-0.5">
+                Sistem Clustering
+              </p>
+            </div>
+          </div>
+          <button
+            id="mobileMenuBtn"
+            class="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary/10 active:scale-95 transition-all"
+            onclick="toggleSidebar()"
+            aria-label="Toggle menu"
+          >
+            <span
+              class="material-symbols-outlined text-slate-600 dark:text-slate-300"
+              id="menuIcon"
+              >menu</span
+            >
+          </button>
+        </div>
+      </header>
+
+      <!-- Overlay for mobile -->
+      <div
+        id="sidebarOverlay"
+        class="lg:hidden fixed inset-0 bg-black/50 z-30 hidden transition-opacity backdrop-blur-sm"
+        onclick="toggleSidebar()"
+      ></div>
+
+      <!-- Sidebar Navigation -->
+      <aside
+        id="sidebar"
+        class="fixed lg:relative w-72 h-full bg-white dark:bg-background-dark border-r border-primary/10 flex flex-col shrink-0 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out"
+      >
+        <div class="p-6">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="ml-4">
+              <h1
+                class="text-slate-900 dark:text-white font-bold text-lg leading-none"
+              >
+                K-Pesticide
+              </h1>
+              <p class="text-xs text-primary font-medium mt-1">
+                Sistem Clustering
+              </p>
+            </div>
+          </div>
+          <nav class="space-y-1">
+            <a
+              class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.dashboard' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+              href="{{ url_for('main.dashboard') }}"
+            >
+              <span class="material-symbols-outlined">dashboard</span>
+              <span class="font-medium">Dashboard</span>
+            </a>
+            <a
+              class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.upload' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+              href="{{ url_for('main.upload') }}"
+            >
+              <span class="material-symbols-outlined">cloud_upload</span>
+              <span class="font-medium">Unggah Data</span>
+            </a>
+            <a
+              class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.cleaning_results' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+              href="{{ url_for('main.cleaning_results') }}"
+            >
+              <span class="material-symbols-outlined">cleaning_services</span>
+              <span class="font-medium">Pembersihan Data</span>
+            </a>
+            <a
+              class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.preprocessing_results' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+              href="{{ url_for('main.preprocessing_results') }}"
+            >
+              <span class="material-symbols-outlined">settings_suggest</span>
+              <span class="font-medium">Pra-pemrosesan</span>
+            </a>
+            <a
+              class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.clustering_results' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+              href="{{ url_for('main.clustering_results') }}"
+            >
+              <span class="material-symbols-outlined">groups_3</span>
+              <span class="font-medium">Clustering</span>
+            </a>
+            <a
+              class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.documentation' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+              href="{{ url_for('main.documentation') }}"
+            >
+              <span class="material-symbols-outlined">description</span>
+              <span class="font-medium">Dokumentasi</span>
+            </a>
+
+            <div class="pt-4 mt-4 border-t border-primary/10">
+              <a
+                class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.endpoint == 'main.reset_data' %}bg-primary text-white shadow-sm{% else %}text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary{% endif %} transition-all"
+                href="{{ url_for('main.reset_data') }}"
+              >
+                <span class="material-symbols-outlined">restart_alt</span>
+                <span class="font-medium">Reset Data</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+        <div
+          class="mt-auto p-6 border-t border-primary/10 text-xs text-slate-500 text-center"
+        >
+          © <span id="current-year"></span> — Made with ❤️ by Dinda
+        </div>
+        <script>
+          document.getElementById("current-year").textContent =
+            new Date().getFullYear();
+        </script>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-y-auto p-4 pt-20 lg:pt-8 lg:p-8">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %} {% for category, message in messages %}
+        <div
+          class="mb-4 p-4 rounded-lg {% if category == 'error' %}bg-red-100 text-red-700{% elif category == 'success' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}"
+        >
+          {{ message }}
+        </div>
+        {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <!-- Sidebar Toggle Script -->
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const menuIcon = document.getElementById("menuIcon");
+
+        if (sidebar.classList.contains("-translate-x-full")) {
+          // Open sidebar
+          sidebar.classList.remove("-translate-x-full");
+          sidebar.classList.add("translate-x-0");
+          overlay.classList.remove("hidden");
+          menuIcon.textContent = "close";
+        } else {
+          // Close sidebar
+          sidebar.classList.add("-translate-x-full");
+          sidebar.classList.remove("translate-x-0");
+          overlay.classList.add("hidden");
+          menuIcon.textContent = "menu";
+        }
+      }
+
+      // Close sidebar when clicking on a link (mobile)
+      document.querySelectorAll("#sidebar nav a").forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth < 1024) {
+            toggleSidebar();
+          }
+        });
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const menuIcon = document.getElementById("menuIcon");
+
+        if (window.innerWidth >= 1024) {
+          // Desktop: ensure sidebar is visible
+          sidebar.classList.remove("-translate-x-full");
+          sidebar.classList.add("translate-x-0");
+          overlay.classList.add("hidden");
+          menuIcon.textContent = "menu";
+        } else {
+          // Mobile: hide sidebar by default
+          if (!overlay.classList.contains("hidden")) {
+            // Sidebar is open, keep it open
+          } else {
+            sidebar.classList.add("-translate-x-full");
+            sidebar.classList.remove("translate-x-0");
+          }
+        }
+      });
+    </script>
+
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

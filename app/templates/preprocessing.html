@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Pra-pemrosesan - Sistem Clustering Pestisida{% endblock %}
+
+{% block content %}
+<header class="mb-8">
+    <h1 class="text-3xl font-black text-slate-900 dark:text-white">Hasil Pra-pemrosesan Data</h1>
+    <p class="text-slate-500 dark:text-slate-400 max-w-2xl mt-1">Ringkasan agregasi dan statistik fitur pra-pemrosesan data pestisida sebelum tahap Clustering.</p>
+</header>
+
+<!-- Aggregation Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-primary/10 shadow-sm flex flex-col">
+        <span class="text-xs font-bold text-primary uppercase tracking-wider mb-2">Total Retailer</span>
+        <div class="flex items-end justify-between">
+            <span class="text-3xl font-black">{{ "{:,}".format(stats.total_unique_retailers) }}</span>
+            <span class="text-xs text-primary bg-primary/10 px-2 py-1 rounded-full">Aktif</span>
+        </div>
+        <div class="mt-4 h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-primary w-4/5"></div>
+        </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-primary/10 shadow-sm flex flex-col">
+        <span class="text-xs font-bold text-primary uppercase tracking-wider mb-2">Fitur Tergenerasi</span>
+        <div class="flex items-end justify-between">
+            <span class="text-3xl font-black">{{ stats.features_count }}</span>
+            <span class="text-xs text-slate-400">Dimensi Fitur</span>
+        </div>
+        <div class="mt-4 flex gap-1">
+            <div class="h-1 flex-1 bg-primary rounded-full"></div>
+            <div class="h-1 flex-1 bg-primary rounded-full"></div>
+            <div class="h-1 flex-1 bg-primary rounded-full"></div>
+            <div class="h-1 flex-1 bg-primary rounded-full"></div>
+        </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-primary/10 shadow-sm flex flex-col">
+        <span class="text-xs font-bold text-primary uppercase tracking-wider mb-2">Fitur yang Digunakan</span>
+        <div class="text-xs text-slate-500 space-y-1">
+            <p>• TOTAL VOLUME (L/KG)</p>
+            <p>• NUM_PESTICIDE_TYPES</p>
+            <p>• NUM_PACKAGING_TYPES</p>
+            <p>• AVG_VOLUME</p>
+        </div>
+    </div>
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-primary/10 shadow-sm flex flex-col">
+        <span class="text-xs font-bold text-primary uppercase tracking-wider mb-2">Status</span>
+        <div class="flex items-end justify-between">
+            <span class="text-3xl font-black">OK</span>
+            <span class="text-xs text-emerald-500 font-medium">StandardScaler</span>
+        </div>
+        <div class="mt-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-emerald-500 text-sm">check_circle</span>
+            <span class="text-[10px] text-slate-400">Normalisasi Selesai</span>
+        </div>
+    </div>
+</div>
+
+<!-- Sample Aggregated Data -->
+<section class="space-y-4 mb-8">
+    <div class="flex justify-between items-center">
+        <h3 class="text-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">table_chart</span>
+            Retailer Aggregated Data
+        </h3>
+        <a href="{{ url_for('api.export_aggregated_data', session_id=session_id) }}" class="px-4 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-opacity-90 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">download</span>
+            Download
+        </a>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-primary/5 border-b border-primary/10">
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">No</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Retailer</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Jenis Pestisida</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Jenis Kemasan</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Total Volume</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% for row in sample_data %}
+                    <tr class="hover:bg-primary/5 transition-colors">
+                        <td class="px-6 py-4 text-sm text-slate-500">{{ loop.index }}</td>
+                        <td class="px-6 py-4 text-sm font-medium">{{ row.retailer_name[:30] }}{% if row.retailer_name|length > 30 %}...{% endif %}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ row.jenis_pestisida }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ row.packaging }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.2f"|format(row.total_volume) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Clustering Data Original -->
+<section class="space-y-4 mb-8">
+    <div class="flex justify-between items-center">
+        <h3 class="text-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">table_chart</span>
+            Clustering Data Original
+        </h3>
+        <a href="{{ url_for('api.export_clustering_original', session_id=session_id) }}" class="px-4 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-opacity-90 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">download</span>
+            Download
+        </a>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-primary/5 border-b border-primary/10">
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">No</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Retailer</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Total Volume</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Jenis Pestisida</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Jenis Kemasan</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Avg Volume</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% for row in sample_data %}
+                    <tr class="hover:bg-primary/5 transition-colors">
+                        <td class="px-6 py-4 text-sm text-slate-500">{{ loop.index }}</td>
+                        <td class="px-6 py-4 text-sm font-medium">{{ row.retailer_name[:30] }}{% if row.retailer_name|length > 30 %}...{% endif %}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.2f"|format(row.total_volume) }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ row.num_pesticide_types }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ row.num_packaging_types }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.2f"|format(row.avg_volume) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Statistics Table -->
+<section class="space-y-4 mb-8">
+    <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">analytics</span>
+            PreProcessing Meta Data
+        </h3>
+        <a href="{{ url_for('api.export_preprocessing_metadata', session_id=session_id) }}" class="px-4 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-opacity-90 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">download</span>
+            Download
+        </a>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 overflow-hidden shadow-sm">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-primary/5 border-b border-primary/10">
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Nama Fitur</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Min</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Max</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Mean</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Std Dev</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Scaler Mean</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Scaler Scale</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-primary/5">
+                <tr class="hover:bg-primary/5 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">TOTAL VOLUME (L/KG)</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.total_volume_min) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.total_volume_max) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.total_volume_mean) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.total_volume_std) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_mean_total_volume) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_scale_total_volume) }}</td>
+                </tr>
+                <tr class="hover:bg-primary/5 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">NUM_PESTICIDE_TYPES</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.0f"|format(stats.num_pesticide_min) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.0f"|format(stats.num_pesticide_max) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.num_pesticide_mean) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.num_pesticide_std) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_mean_num_pesticide) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_scale_num_pesticide) }}</td>
+                </tr>
+                <tr class="hover:bg-primary/5 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">NUM_PACKAGING_TYPES</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.0f"|format(stats.num_packaging_min) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.0f"|format(stats.num_packaging_max) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.num_packaging_mean) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.num_packaging_std) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_mean_num_packaging) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_scale_num_packaging) }}</td>
+                </tr>
+                <tr class="hover:bg-primary/5 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">AVG_VOLUME</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.avg_volume_min) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.avg_volume_max) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.avg_volume_mean) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.avg_volume_std) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_mean_avg_volume) }}</td>
+                    <td class="px-6 py-4 text-sm font-mono">{{ "%.2f"|format(stats.scaler_scale_avg_volume) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Clustering Data Scaled -->
+<section class="space-y-4 mb-8">
+    <div class="flex justify-between items-center gap-2">
+        <div class="flex items-center gap-2">
+            <h3 class="text-xl font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">scale</span>
+                Clustering Data Scaled
+            </h3>
+            <div class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full border border-primary/20">SCALED</div>
+        </div>
+        <a href="{{ url_for('api.export_clustering_scaled', session_id=session_id) }}" class="px-4 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-opacity-90 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">download</span>
+            Download
+        </a>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-primary/10 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-primary/5 border-b border-primary/10">
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">No</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Retailer</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Total Volume</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Total Jenis Pestisida</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Total Jenis Kemasan</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-right">Avg Volume</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% for row in sample_data %}
+                    <tr class="hover:bg-primary/5 transition-colors">
+                        <td class="px-6 py-4 text-sm text-slate-500">{{ loop.index }}</td>
+                        <td class="px-6 py-4 text-sm font-medium">{{ row.retailer_name[:30] }}{% if row.retailer_name|length > 30 %}...{% endif %}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.3f"|format((row.total_volume - stats.scaler_mean_total_volume) / stats.scaler_scale_total_volume) }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.3f"|format((row.num_pesticide_types - stats.scaler_mean_num_pesticide) / stats.scaler_scale_num_pesticide) }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.3f"|format((row.num_packaging_types - stats.scaler_mean_num_packaging) / stats.scaler_scale_num_packaging) }}</td>
+                        <td class="px-6 py-4 text-sm font-mono text-right">{{ "%.3f"|format((row.avg_volume - stats.scaler_mean_avg_volume) / stats.scaler_scale_avg_volume) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Footer Action -->
+<div class="flex items-center justify-end gap-4 pb-8">
+    <a href="{{ url_for('main.cleaning_results') }}" class="px-6 py-2 border border-slate-300 text-slate-600 font-bold rounded-lg hover:bg-slate-50 transition-colors">
+        Kembali ke Pembersihan Data
+    </a>
+    <a href="{{ url_for('main.clustering_results') }}" class="px-8 py-2 bg-primary text-white font-bold rounded-lg shadow-md hover:bg-opacity-90 transition-all flex items-center gap-2">
+        Lanjut ke Clustering
+        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+    </a>
+</div>
+{% endblock %}
